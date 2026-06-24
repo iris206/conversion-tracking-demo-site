@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rebrandly CT Demo</title>
+
+  <!-- Rebrandly Conversion Tracking SDK -->
+  <script src="https://cdn.rebrandly.com/analytics/sdk/v1/rbly.min.js" data-api-key="82b11743b85a4c69a7102e0ae2262e32"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1f68f9;
+    }
+    header nav { margin-left: auto; display: flex; gap: 24px; }
+    header nav a {
+      text-decoration: none;
+      color: #555;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    header nav a:hover { color: #1f68f9; }
+
+    .page { display: none; padding: 40px 32px; max-width: 900px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* ---- Product Page ---- */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .product-img {
+      background: linear-gradient(135deg, #1f68f9 0%, #6c47ff 100%);
+      border-radius: 16px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 80px;
+    }
+    .product-info h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .product-info .price { font-size: 32px; font-weight: 700; color: #1f68f9; margin-bottom: 16px; }
+    .product-info .desc { color: #555; line-height: 1.6; margin-bottom: 24px; }
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s;
+      margin-bottom: 12px;
+      width: 100%;
+      text-align: center;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: #1f68f9; color: #fff; }
+    .btn-secondary { background: #fff; color: #1f68f9; border: 2px solid #1f68f9; }
+
+    /* ---- Signup Page ---- */
+    .signup-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 440px;
+      margin: 0 auto;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+    .signup-card h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .signup-card p { color: #555; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-group input:focus { border-color: #1f68f9; }
+
+    /* ---- Debug Panel ---- */
+    #debug-panel {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 360px;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 12px;
+      border-radius: 12px 0 0 0;
+      overflow: hidden;
+      z-index: 1000;
+      box-shadow: -4px -4px 20px rgba(0,0,0,0.3);
+    }
+    #debug-header {
+      background: #16213e;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    #debug-header span { font-weight: 600; color: #1f68f9; }
+    #debug-header .toggle { color: #888; font-size: 11px; }
+    #debug-body { max-height: 240px; overflow-y: auto; padding: 8px 0; }
+    #debug-body.collapsed { display: none; }
+    .log-entry {
+      padding: 6px 16px;
+      border-bottom: 1px solid #2a2a4e;
+      line-height: 1.4;
+    }
+    .log-entry .time { color: #888; margin-right: 8px; }
+    .log-entry .type { margin-right: 8px; }
+    .type-page_view { color: #4cc9f0; }
+    .type-convert { color: #f72585; }
+    .type-track { color: #7209b7; color: #b5a0ff; }
+    .type-init { color: #4ade80; }
+    .log-entry .detail { color: #aaa; }
+    .no-events { padding: 16px; color: #555; font-style: italic; }
+
+    /* click_id badge */
+    #click-id-badge {
+      position: fixed;
+      top: 72px;
+      right: 0;
+      background: #4ade80;
+      color: #1a1a2e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px 4px 14px;
+      border-radius: 8px 0 0 8px;
+      font-family: monospace;
+    }
+    #click-id-badge.missing {
+      background: #f59e0b;
+      color: #1a1a2e;
+    }
+
+    @media (max-width: 600px) {
+      .product-grid { grid-template-columns: 1fr; }
+      #debug-panel { width: 100%; border-radius: 12px 12px 0 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🛍 ShopDemo</div>
+  <nav>
+    <a onclick="showPage('product')">Product</a>
+    <a onclick="showPage('signup')">Sign up</a>
+  </nav>
+</header>
+
+<!-- click_id indicator -->
+<div id="click-id-badge">checking...</div>
+
+<!-- ===== Product Page ===== -->
+<div id="page-product" class="page active">
+  <div class="product-grid">
+    <div class="product-img">🎧</div>
+    <div class="product-info">
+      <h1>Pro Wireless Headphones</h1>
+      <div class="price">$79.99</div>
+      <p class="desc">
+        Premium sound quality with active noise cancellation, 30-hour battery life,
+        and ultra-comfortable over-ear design. Perfect for work and travel.
+      </p>
+      <button class="btn btn-primary" onclick="doBuyNow()">Buy Now</button>
+      <button class="btn btn-secondary" onclick="doSaveForLater()">Save for Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Signup Page ===== -->
+<div id="page-signup" class="page">
+  <div class="signup-card">
+    <h2>Create your account</h2>
+    <p>Join thousands of happy customers.</p>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" placeholder="Jane Smith" id="f-name" />
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" placeholder="jane@example.com" id="f-email" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" placeholder="••••••••" id="f-pass" />
+    </div>
+    <button class="btn btn-primary" onclick="doSignup()" style="margin-top:8px;">Create Account</button>
+  </div>
+</div>
+
+<!-- ===== Debug Panel ===== -->
+<div id="debug-panel">
+  <div id="debug-header" onclick="toggleDebug()">
+    <span>🔵 Rebrandly CT Debug</span>
+    <span class="toggle" id="toggle-label">▲ collapse</span>
+  </div>
+  <div id="debug-body">
+    <div class="no-events" id="no-events-msg">Waiting for events…</div>
+  </div>
+</div>
+
+<script>
+  // ── Page routing ──────────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    logEvent('page_view', name, '');
+  }
+
+  // ── Click-id badge ────────────────────────────────────────────
+  const params = new URLSearchParams(location.search);
+  const clickId = params.get('rbly_click_id');
+  const badge = document.getElementById('click-id-badge');
+  if (clickId) {
+    badge.textContent = '✓ click_id: ' + clickId;
+  } else {
+    badge.textContent = '⚠ No click_id — add ?rbly_click_id=test123';
+    badge.classList.add('missing');
+  }
+
+  // ── SDK actions ───────────────────────────────────────────────
+  function doBuyNow() {
+    if (typeof rbly !== 'undefined') {
+      rbly.convert('purchase', 79.99, 'USD', { orderId: 'ORDER-' + Date.now() });
+      logEvent('convert', 'purchase', '$79.99 USD');
+    } else {
+      logEvent('error', 'SDK not loaded', '');
+    }
+    showToast('Purchase recorded!');
+  }
+
+  function doSaveForLater() {
+    if (typeof rbly !== 'undefined') {
+      rbly.track('save_for_later', { productId: 'headphones-pro' });
+      logEvent('track', 'save_for_later', 'productId: headphones-pro');
+    } else {
+      logEvent('error', 'SDK not loaded', '');
+    }
+    showToast('Saved for later!');
+  }
+
+  function doSignup() {
+    const name  = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    if (!name || !email) { showToast('Please fill in name and email.'); return; }
+    if (typeof rbly !== 'undefined') {
+      rbly.convert('signup', undefined, undefined, { plan: 'free' });
+      logEvent('convert', 'signup', 'plan: free');
+    } else {
+      logEvent('error', 'SDK not loaded', '');
+    }
+    showToast('Account created!');
+  }
+
+  // ── Debug panel ───────────────────────────────────────────────
+  let collapsed = false;
+  function toggleDebug() {
+    collapsed = !collapsed;
+    document.getElementById('debug-body').classList.toggle('collapsed', collapsed);
+    document.getElementById('toggle-label').textContent = collapsed ? '▼ expand' : '▲ collapse';
+  }
+
+  function logEvent(type, label, detail) {
+    const body = document.getElementById('debug-body');
+    document.getElementById('no-events-msg')?.remove();
+    const now = new Date();
+    const time = now.toTimeString().slice(0,8);
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML =
+      `<span class="time">${time}</span>` +
+      `<span class="type type-${type}">${type}</span>` +
+      `<span class="detail">${label}${detail ? ' · ' + detail : ''}</span>`;
+    body.prepend(entry);
+  }
+
+  // ── Toast ─────────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    Object.assign(t.style, {
+      position:'fixed', bottom:'280px', left:'50%', transform:'translateX(-50%)',
+      background:'#1a1a2e', color:'#fff', padding:'10px 20px',
+      borderRadius:'8px', fontSize:'14px', zIndex:2000, whiteSpace:'nowrap',
+      boxShadow:'0 4px 12px rgba(0,0,0,0.3)'
+    });
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2000);
+  }
+
+  // ── Log initial page view ─────────────────────────────────────
+  window.addEventListener('load', () => {
+    logEvent('init', 'SDK loaded', clickId ? 'click_id: ' + clickId : 'no click_id');
+    logEvent('page_view', 'product', '');
+  });
+</script>
+
+</body>
+</html>
